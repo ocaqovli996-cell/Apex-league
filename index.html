@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex League | Official Site</title>
+    <style>
+        :root { --gold: #ffd700; --dark: #0d1117; --card: #161b22; --blue: #58a6ff; --text: #c9d1d9; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--dark); color: var(--text); margin: 0; padding: 15px; line-height: 1.6; }
+        
+        /* Header */
+        header { background: var(--card); border-bottom: 3px solid var(--gold); padding: 25px; text-align: center; border-radius: 15px; margin-bottom: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        h1 { color: var(--gold); margin: 0; font-size: 26px; text-transform: uppercase; letter-spacing: 2px; }
+        header p { margin: 5px 0 0; color: var(--blue); font-weight: bold; }
+
+        .container { max-width: 800px; margin: auto; }
+        
+        /* Section Styles */
+        .section-title { color: var(--gold); border-left: 5px solid var(--gold); padding-left: 15px; margin: 30px 0 15px; font-size: 20px; text-transform: uppercase; }
+        
+        /* Table */
+        .table-container { overflow-x: auto; background: var(--card); border-radius: 10px; border: 1px solid #30363d; }
+        table { width: 100%; border-collapse: collapse; min-width: 400px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #30363d; }
+        th { background: #21262d; color: var(--blue); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #1c2128; }
+
+        /* Match Cards */
+        .match-card { background: var(--card); border: 1px solid #30363d; padding: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-radius: 10px; transition: 0.3s; }
+        .match-card:hover { border-color: var(--gold); }
+        .score-box { background: #21262d; padding: 5px 15px; border-radius: 5px; color: var(--gold); font-weight: bold; font-size: 18px; }
+        .live-status { color: #3fb950; font-size: 12px; font-weight: bold; text-transform: uppercase; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.4;} 100% {opacity: 1;} }
+
+        /* Admin Forms */
+        .form-group { background: var(--card); border: 1px solid #30363d; padding: 20px; border-radius: 10px; margin-top: 40px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; background: #0d1117; border: 1px solid #30363d; color: white; border-radius: 8px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--blue); }
+        button { width: 100%; padding: 14px; background: var(--gold); color: black; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+        button:active { transform: scale(0.98); }
+        .btn-logout { background: #ff7b72; color: white; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Apex League Official</h1>
+        <p>Baku Stars FC & Global Football Hub</p>
+    </header>
+
+    <h3 class="section-title">Liqa Cədvəli</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Klub Adı</th>
+                    <th>Oyun</th>
+                    <th>Xal</th>
+                </tr>
+            </thead>
+            <tbody id="league-body">
+                <tr>
+                    <td>1</td>
+                    <td style="color: var(--gold); font-weight: bold;">Baku Stars FC</td>
+                    <td>0</td>
+                    <td>0</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="section-title">Canlı Nəticələr</h3>
+    <div id="live-matches-container">
+        <p style="text-align:center; color:#8b949e;">Məlumatlar yüklənir...</p>
+    </div>
+
+    <div id="auth-section" class="form-group">
+        <h3 style="margin-top:0; color: var(--blue);">Admin Girişi</h3>
+        <input type="text" id="user-input" placeholder="İstifadəçi adı (ocagov)">
+        <input type="password" id="pass-input" placeholder="Şifrə (ocagov246#)">
+        <button onclick="handleLogin()">Sistemə Giriş</button>
+    </div>
+
+    <div id="admin-dashboard" class="form-group" style="display: none;">
+        <h3 style="margin-top:0; color: var(--gold);">İdarəetmə Paneli</h3>
+        <p>Xoş gəldin, <strong>Ali Ocagov</strong></p>
+        <input type="text" id="club-name" placeholder="Yeni Klub Adı">
+        <input type="number" id="club-score" placeholder="Başlanğıc Xal">
+        <button onclick="addClubRow()">Liqaya Əlavə Et</button>
+        <button class="btn-logout" onclick="handleLogout()">Sistemdən Çıx</button>
+    </div>
+</div>
+
+<script>
+    // Konfiqurasiya
+    const CONFIG = {
+        key: '268ea35c87dfd587deff1e7f1e86833d',
+        user: 'ocagov',
+        pass: 'ocagov246#'
+    };
+
+    // Giriş/Çıxış Funksiyaları
+    function handleLogin() {
+        const u = document.getElementById('user-input').value;
+        const p = document.getElementById('pass-input').value;
+
+        if(u === CONFIG.user && p === CONFIG.pass) {
+            localStorage.setItem('apex_admin', 'true');
+            showDashboard();
+        } else {
+            alert("Məlumatlar səhvdir!");
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('apex_admin');
+        location.reload();
+    }
+
+    function showDashboard() {
+        document.getElementById('auth-section').style.display = 'none';
+        document.getElementById('admin-dashboard').style.display = 'block';
+    }
+
+    // Klub Əlavə Etmək
+    let clubId = 2;
+    function addClubRow() {
+        const name = document.getElementById('club-name').value;
+        const pts = document.getElementById('club-score').value;
+
+        if(!name || !pts) return alert("Boşluqları doldurun!");
+
+        const body = document.getElementById('league-body');
+        body.innerHTML += `<tr>
+            <td>${clubId++}</td>
+            <td>${name}</td>
+            <td>0</td>
+            <td>${pts}</td>
+        </tr>`;
+        
+        document.getElementById('club-name').value = "";
+        document.getElementById('club-score').value = "";
+    }
+
+    // Canlı Oyunları API-dan Çəkmək
+    async function fetchScores() {
+        try {
+            const response = await fetch('https://api.football-data.org/v4/matches', {
+                headers: { 'X-Auth-Token': CONFIG.key }
+            });
+            const data = await response.json();
+            const container = document.getElementById('live-matches-container');
+            container.innerHTML = "";
+
+            if(!data.matches || data.matches.length === 0) {
+                container.innerHTML = "<p style='text-align:center;'>Hazırda aktiv oyun yoxdur.</p>";
+                return;
+            }
+
+            data.matches.slice(0, 8).forEach(match => {
+                container.innerHTML += `
+                    <div class="match-card">
+                        <div style="width:35%; text-align:right;">${match.homeTeam.shortName}</div>
+                        <div class="score-box">${match.score.fullTime.home ?? 0}:${match.score.fullTime.away ?? 0}</div>
+                        <div style="width:35%;">${match.awayTeam.shortName}</div>
+                        <div class="live-status">${match.status === 'IN_PLAY' ? 'LIVE' : 'FIN'}</div>
+                    </div>
+                `;
+            });
+        } catch (e) {
+            document.getElementById('live-matches-container').innerHTML = "<p style='text-align:center; color:red;'>API Limiti və ya qoşulma xətası!</p>";
+        }
+    }
+
+    // Başlanğıc
+    window.onload = () => {
+        fetchScores();
+        if(localStorage.getItem('apex_admin') === 'true') showDashboard();
+        // Hər 2 dəqiqədən bir yenilə
+        setInterval(fetchScores, 120000);
+    };
+</script>
+
+</body>
+</html>
